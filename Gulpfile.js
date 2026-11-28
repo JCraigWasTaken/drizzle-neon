@@ -405,9 +405,16 @@ gulp.task('DB:applyMigration', async function (cb) {
 
     if (isCommentedOut) {
       console.log(
-        `Migration file ${filePath} is completely commented out, removing "statement-breakpoint" line.`
+        `Migration file ${filePath} is completely commented out, removing its commented-out DDL block and "statement-breakpoint" markers.`
       );
+      // The whole block comment has to go, not just the whole-line markers:
+      // migrate() splits the file on "--> statement-breakpoint", and drizzle-kit
+      // writes those markers at the end of a line INSIDE the block, so stripping
+      // only the lines whose trimmed text matches left an unclosed block comment
+      // as the first statement and Postgres rejected it (SQLSTATE 42601,
+      // "unterminated /* comment").
       fileContent = fileContent
+        .replace(/\/\*[\s\S]*?\*\//g, '')
         .split('\n')
         .filter(line => line.trim() !== '--> statement-breakpoint')
         .join('\n');

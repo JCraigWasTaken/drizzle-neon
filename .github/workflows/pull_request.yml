@@ -55,6 +55,15 @@ jobs:
           npm run DB:createNewMigration
           npm run DB:checkMigration
 
+      # Regression guard for issue #22: applying the migration createNewMigration
+      # just generated used to fail on a database that already has the schema
+      # (unclosed /* comment in the introspect file, SQLSTATE 42601). Without this
+      # step the PR workflow never applies a migration after a create, so the bug
+      # is invisible here even though `npm run DB:applyMigration` right after
+      # `DB:createNewMigration` is the documented README sequence.
+      - name: Apply the freshly generated migration
+        run: npm run DB:applyMigration
+
       - name: Upload migrations folder
         uses: actions/upload-artifact@v4
         with:

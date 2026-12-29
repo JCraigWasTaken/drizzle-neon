@@ -30,7 +30,7 @@
     "prettier": "^3.10.3",
     "rimraf": "^6.1.5",
     "through2": "^5.0.14",
-    "ts-morph": "^28.0.0",
+    "ts-morph": "^29.1.1",
     "ts-node": "^10.9.1",
     "tsx": "^4.23.16",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
